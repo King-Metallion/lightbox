@@ -1,87 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 
-  <head>
-    <meta charset="UTF-8">
-    <meta name="description" lang="en" content="Lightbox is a script used to overlay images on the current page. It's a snap to setup and works on all modern browsers." />
-    <meta name="author" content="king metallion">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>The Original Lightbox</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/King-Metallion/lightbox/style.css">
+<head>
+  <meta charset="UTF-8">
+  <title>The Original Lightbox</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
 
-  </head>
-    
-  <body>
-  <!-- Images used to open the lightbox -->
-<div class="row">
-  <div class="column">
-    <img src="https://thumbs2.imgbox.com/48/4a/njPoEQXN_t.png" onclick="openModal();currentSlide(1)" class="hover-shadow">
-  </div>
-  <div class="column">
-    <img src="https://thumbs2.imgbox.com/a7/0c/4kcX5bVf_t.png" onclick="openModal();currentSlide(2)" class="hover-shadow">
-  </div>
-  <div class="column">
-    <img src="https://thumbs2.imgbox.com/a8/cb/8vUY79rl_t.jpg" onclick="openModal();currentSlide(3)" class="hover-shadow">
-  </div>
-  <div class="column">
-    <img src="https://thumbs2.imgbox.com/44/d3/rxchmL1D_t.jpg" onclick="openModal();currentSlide(4)" class="hover-shadow">
-  </div>
-</div>
+<body>
 
-<!-- The Modal/Lightbox -->
-<div id="myModal" class="modal">
-  <span class="close cursor" onclick="closeModal()">&times;</span>
-  <div class="modal-content">
+  <div class="row" id="grid"></div>
 
-    <div class="mySlides">
-      <div class="numbertext">1 / 4</div>
-      <img src="https://images2.imgbox.com/48/4a/njPoEQXN_o.png" style="width:100%">
-    </div>
+  <div id="myModal" class="modal">
+    <span class="close cursor" onclick="closeModal()">&times;</span>
+    <div class="modal-content">
 
-    <div class="mySlides">
-      <div class="numbertext">2 / 4</div>
-      <img src="https://images2.imgbox.com/a7/0c/4kcX5bVf_o.png" style="width:100%">
-    </div>
+      <div id="slides"></div>
 
-    <div class="mySlides">
-      <div class="numbertext">3 / 4</div>
-      <img src="https://images2.imgbox.com/a8/cb/8vUY79rl_o.jpg" style="width:100%">
-    </div>
+      <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+      <a class="next" onclick="plusSlides(1)">&#10095;</a>
 
-    <div class="mySlides">
-      <div class="numbertext">4 / 4</div>
-      <img src="https://images2.imgbox.com/44/d3/rxchmL1D_o.jpg" style="width:100%">
-    </div>
+      <div class="caption-container">
+        <p id="caption"></p>
+      </div>
 
-    <!-- Next/previous controls -->
-    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
-    <a class="next" onclick="plusSlides(1)">&#10095;</a>
-
-    <!-- Caption text -->
-    <div class="caption-container">
-      <p id="caption"></p>
-    </div>
-
-    <!-- Thumbnail image controls -->
-    <div class="column">
-      <img class="demo" src="https://thumbs2.imgbox.com/48/4a/njPoEQXN_t.png" onclick="currentSlide(1)" alt="March Of Time">
-    </div>
-
-    <div class="column">
-      <img class="demo" src="https://thumbs2.imgbox.com/a7/0c/4kcX5bVf_t.png" onclick="currentSlide(2)" alt="The Dark Ride">
-    </div>
-
-    <div class="column">
-      <img class="demo" src="https://thumbs2.imgbox.com/a8/cb/8vUY79rl_t.jpg" onclick="currentSlide(3)" alt="Music">
-    </div>
-
-    <div class="column">
-      <img class="demo" src="https://thumbs2.imgbox.com/44/d3/rxchmL1D_t.jpg" onclick="currentSlide(4)" alt="Kia Rio">
+      <div id="thumbs" style="display:contents"></div>
     </div>
   </div>
-</div>
-   <script src="https://cdn.jsdelivr.net/gh/King-Metallion/lightbox/script.js"></script>
 
-  </body>
-  
+  <script>
+    // PLAK HIER JE THUMBNAIL-URL'S (één per regel)
+    // Titel is optioneel: zet "| titel" erachter
+    const lijst = `
+https://thumbs2.imgbox.com/48/4a/njPoEQXN_t.png | March Of Time
+https://thumbs2.imgbox.com/a7/0c/4kcX5bVf_t.png | The Dark Ride
+https://thumbs2.imgbox.com/a8/cb/8vUY79rl_t.jpg | Music
+https://thumbs2.imgbox.com/44/d3/rxchmL1D_t.jpg | Kia Rio
+`;
+
+    // Hieronder niets aanpassen
+    const fotos = lijst
+      .trim()
+      .split("\n")
+      .map(regel => regel.trim())
+      .filter(regel => regel !== "")
+      .map(regel => {
+        const [url, titel = ""] = regel.split("|").map(s => s.trim());
+        return [url, titel];
+      });
+
+    const groot = t => t.replace("thumbs2.", "images2.").replace("_t.", "_o.");
+
+    fotos.forEach(([thumb, titel], i) => {
+      const n = i + 1;
+
+      document.getElementById("grid").insertAdjacentHTML("beforeend",
+        `<div class="column"><img src="${thumb}" alt="${titel}" onclick="openModal();currentSlide(${n})" class="hover-shadow"></div>`);
+
+      document.getElementById("slides").insertAdjacentHTML("beforeend",
+        `<div class="mySlides"><div class="numbertext">${n} / ${fotos.length}</div><img src="${groot(thumb)}" style="width:100%"></div>`);
+
+      document.getElementById("thumbs").insertAdjacentHTML("beforeend",
+        `<div class="column"><img class="demo" src="${thumb}" onclick="currentSlide(${n})" alt="${titel}"></div>`);
+    });
+  </script>
+
+  <script src="./script.js"></script>
+
+</body>
+
 </html>
